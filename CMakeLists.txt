@@ -42,6 +42,7 @@ FetchContent_MakeAvailable(box2d)
 add_executable(${PROJECT_NAME} 
 	main.c
 	skybox.c
+	CustomCamera.c
 )
 
 # Add the images in the assets directory

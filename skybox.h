@@ -1,9 +1,7 @@
 #ifndef SKYBOX_H
 #define SKYBOX_H
 
-#include "raylib.h"
-
-void InitSkybox(void);
+void InitSkybox(char* filename);
 void DrawSkybox(void);
 void EndSkybox(void);
 

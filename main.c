@@ -9,6 +9,7 @@
 #include "rlgl.h"
 
 #include "skybox.h"
+#include "CustomCamera.h"
 
 #if defined(PLATFORM_DESKTOP)
 #define GLSL_VERSION            330
@@ -58,15 +59,13 @@ int main(int argc, char* argv[])
 	// Window-specific setup
 	const int screenWidth = 800;
 	const int screenHeight = 450;
-
 	SetConfigFlags(FLAG_WINDOW_RESIZABLE);
-
     InitWindow(screenWidth, screenHeight, "raylib projeccs (GLFW!)");
 
-    // Player-specific setup
+    // Player-and-cameraspecific setup
     Camera3D camera = { 0 };
 	camera.position = (Vector3){ 0.0f, 16.0f, 16.0f };
-	camera.target = (Vector3){ 10.0f, 2.0f, 10.0f };
+	camera.target = (Vector3){ 10.0f, 0.0f, 10.0f };
 	camera.up = (Vector3){ 0.0f, 1.0f, 0.0f };
 	camera.fovy = 45.0f;
 	camera.projection = CAMERA_PERSPECTIVE;
@@ -80,25 +79,12 @@ int main(int argc, char* argv[])
     bool DEBUG_ON = false;
     bool FREECAM_ON = false;
 
-	// World-specific config
+	// World-specific setup
     Vector3 orbitalPlanetPos = (Vector3){ 0.0f, 0.0f, 0.0f };
-
-
-    InitSkybox();
-    /* Mesh cube = GenMeshCube(1.0f, 1.0f, 1.0f); */
-	/* Model skybox = LoadModelFromMesh(cube); */
-	/* Image img = LoadImage("assets/skybox.png"); */
-	/* TextureCubemap cubemap = LoadTextureCubemap(img, CUBEMAP_LAYOUT_AUTO_DETECT); */
-
-	/* Shader ShaderCubemap = LoadShader("assets/shaders/cubemap.vs", "assets/shaders/cubemap.fs"); */
-	/* skybox.materials[0].shader = ShaderCubemap; */
-
-	/* skybox.materials[0].maps[MATERIAL_MAP_CUBEMAP].texture = cubemap; */
-	/* UnloadImage(img); */
-
+    InitSkybox("assets/StandardCubeMap.png");
 
 	// Final touches
-	DisableCursor();
+	DisableCursor(); // Might add GUI later. TODO
 	SetTargetFPS(60);
 
 	// Do stuff while window is open, A.K.A game loop.
@@ -113,31 +99,14 @@ int main(int argc, char* argv[])
             UpdateCamera(&camera, CAMERA_FREE);
             camera.up = (Vector3){0.0f, 1.0f, 0.0f};
         } else {
-            UpdateCamera(&camera, CAMERA_THIRD_PERSON);
+            UpdateCamera(&camera, CAMERA_CUSTOM);
+            // UpdateCamera3dRelative(&camera);
+            UpdateCustomOrbitalCamera(&camera);
         };
 
 		orbitalPlanetPos = (Vector3){ sin(GetTime() * 0.25f) * 25.0f, 0.0f, cos(GetTime() * 0.25f) * 25.0f};
 
-        // Player world height translation
-		if (IsKeyDown(KEY_R)) {
-            camera.target.y += 1.0f / 5.0f;
-            camera.position.y += 1.0f / 5.0f;
-        };
-		if (IsKeyDown(KEY_F)) {
-            camera.target.y -= 1.0f / 5.0f;
-            camera.position.y -= 1.0f / 5.0f;
-        };
-
-        // Allow camera roll using Q and E keys
-        if (IsKeyDown(KEY_Q)) {
-            CameraRoll(&camera, -0.0625 * PI);
-              /* Vector3Normalize(Vector3CrossProduct(Tempright, camera.target)); */
-        }
-        if (IsKeyDown(KEY_E)) {
-            CameraRoll(&camera, 0.0625 * PI);
-        }
-
-               if (!FREECAM_ON) {
+        if (!FREECAM_ON) {
             player.pos = Vector3Subtract(camera.target, (Vector3){ 0.0f, 0.0f, 0.0f});
             //camera.target = Vector3Add(player.pos, player.front);
             player.front = Vector3Normalize(Vector3Subtract(camera.target, camera.position));
@@ -147,7 +116,6 @@ int main(int argc, char* argv[])
 
 		// Draw
 		// ---------------------
-
 		BeginDrawing();
 
 		// set glClearColor (hope i got that jargon right)
@@ -157,17 +125,12 @@ int main(int argc, char* argv[])
 
 		// Draw skybox first
         DrawSkybox();
-        /* rlDisableBackfaceCulling(); */
-		/* rlDisableDepthMask(); */
-		/* DrawModel(skybox, (Vector3){0.0f, 0.0f, 0.0f}, 1.0f, WHITE); */
-		/* rlEnableBackfaceCulling(); */
-		/* rlEnableDepthMask(); */
 
 		// draw "player model"
         DrawSphere(player.pos, 0.5, BLACK);
         DrawSphereWires(player.pos, 0.6f, 10, 10, GRAY);
 
-        // Player DEBUG axes
+        // Player axes ("inherits" from camera)
         if(DEBUG_ON) DrawLine3D(player.pos,  Vector3Add(player.pos, Vector3Scale(player.up, 2)), GREEN);
         if(DEBUG_ON) DrawLine3D(player.pos,  Vector3Add(player.pos, Vector3Scale(player.right,2 )), BLUE);
         if(DEBUG_ON) DrawLine3D(player.pos,  Vector3Add(player.pos, Vector3Scale(player.front, 2)), RED);
@@ -177,8 +140,8 @@ int main(int argc, char* argv[])
 		DrawSphereWires((Vector3){0,0,0}, 10.05f, 20, 20, GRAY);
 
 		// Draw 'orbital' sphere
-
 		DrawSphere(orbitalPlanetPos, 3, RED);
+
 
 		DrawGrid(80, 1.0f);
 

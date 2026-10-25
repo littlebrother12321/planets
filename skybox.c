@@ -108,7 +108,7 @@ static TextureCubemap GenTextureCubemap(Shader shader, Texture2D panorama, int s
 Model skybox;
 Shader shdrCubemap;
 
-void InitSkybox(void) {
+void InitSkybox(char *filename) {
     // Load skybox model
     Mesh cube = GenMeshCube(1.0f, 1.0f, 1.0f);
     skybox = LoadModelFromMesh(cube);
@@ -154,7 +154,7 @@ void InitSkybox(void) {
     {
         // TODO: WARNING: On PLATFORM_WEB it requires a big amount of memory to process input image
         // and generate the required cubemap image to be passed to rlLoadTextureCubemap()
-        Image image = LoadImage("assets/StandardCubeMap.png");
+        Image image = LoadImage(filename);
         skybox.materials[0].maps[MATERIAL_MAP_CUBEMAP].texture = LoadTextureCubemap(image, CUBEMAP_LAYOUT_AUTO_DETECT);
         UnloadImage(image);
     }
